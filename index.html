@@ -1,0 +1,281 @@
+
+
+<!DOCTYPE html>
+
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>الجغيفي | إدارة طعون Instagram</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#0b1022;color:#fff;font-family:Arial,sans-serif;padding:20px}
+
+main{max-width:700px;margin:auto}
+
+h1{color:#f0ce78;text-align:center}
+
+p{color:#b9c2d6;line-height:1.8}
+
+.card{background:#171f39;border:1px solid #303d60;border-radius:20px;padding:20px;margin:18px 0}
+
+label{display:block;margin:15px 0 7px}
+
+input,select,textarea{width:100%;padding:14px;border-radius:12px;border:1px solid #394665;background:#0c142b;color:white;font-size:16px}
+
+textarea{min-height:110px}
+
+button{border:0;border-radius:12px;padding:14px 18px;margin:8px 3px;cursor:pointer;font-size:16px;background:#edca76;color:#171323;font-weight:bold}
+
+.secondary{background:#34415f;color:white}
+
+#appeal{min-height:240px;direction:ltr;text-align:left}
+
+.item{padding:12px;border-bottom:1px solid #394665}
+
+</style>
+
+</head>
+
+<body>
+
+<main>
+
+<h1>الجغيفي | إدارة طعون Instagram</h1>
+
+<p style="text-align:center">لوحة عربية لتنظيم طلبات الحسابات وتجهيز مسودات الطعون ومتابعة الردود.</p>
+
+<section class="card">
+
+<h2>إنشاء طلب جديد</h2>
+
+<label>اسم المستخدم</label>
+
+<input id="username" placeholder="@username" dir="ltr">
+
+<label>البريد المرتبط بالحساب (اختياري)</label>
+
+<input id="email" type="email" placeholder="email@example.com" dir="ltr">
+
+<label>نوع المشكلة</label>
+
+<select id="problem">
+
+<option>طلب مراجعة قرار</option>
+
+<option>تعطيل الحساب</option>
+
+<option>اختراق الحساب</option>
+
+<option>مشكلة تسجيل الدخول</option>
+
+<option>تقييد الحساب</option>
+
+</select>
+
+<label>تفاصيل إضافية (اختياري)</label>
+
+<textarea id="details" placeholder="اشرح المشكلة باختصار"></textarea>
+
+<button onclick="generate()">جهّز الطعن</button>
+
+<button class="secondary" onclick="save()">حفظ الطلب</button>
+
+</section>
+
+<section class="card">
+
+<h2>الطعن باللغة الإنجليزية</h2>
+
+<textarea id="appeal" placeholder="سيظهر نص الطعن هنا..." readonly></textarea>
+
+<button onclick="copyAppeal()">نسخ النص</button>
+
+<button class="secondary" onclick="openHelp()">مركز مساعدة Instagram الرسمي</button>
+
+</section>
+
+<section class="card">
+
+<h2>إدارة الطلبات</h2>
+
+<div id="requests">لا توجد طلبات محفوظة.</div>
+
+</section>
+
+<p style="text-align:center">الجغيفي © 2026</p>
+
+</main>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+function generate(){
+
+ const user=$("username").value.trim();
+
+ const email=$("email").value.trim();
+
+ const problem=$("problem").value;
+
+ const details=$("details").value.trim();
+
+ if(!user){alert("أدخل اسم المستخدم أولاً");return;}
+
+ $("appeal").value =
+
+`Dear Instagram Support Team,
+
+I am writing to respectfully request a review of the decision regarding my Instagram account ${user}.
+
+Issue: ${problem}
+
+${email ? "Contact email: "+email : ""}
+
+${details ? "Additional details: "+details : "I believe this decision may have been made in error."}
+
+I kindly ask you to review my account and clarify the reason for this action. I am willing to provide any information needed to verify ownership and address any concerns.
+
+Thank you for your time and consideration.
+
+Sincerely,
+
+Account owner`;
+
+}
+
+async function copyAppeal(){
+
+ const value=$("appeal").value;
+
+ if(!value){alert("جهّز الطعن أولاً");return;}
+
+ try{
+
+ await navigator.clipboard.writeText(value);
+
+ alert("تم نسخ نص الطعن");
+
+ }catch(e){
+
+ $("appeal").select();
+
+ alert("حدد النص وانسخه يدوياً");
+
+ }
+
+}
+
+function getRequests(){
+
+ try{return JSON.parse(localStorage.getItem("jughayfi_requests")||"[]");}
+
+ catch(e){return [];}
+
+}
+
+function save(){
+
+ const user=$("username").value.trim();
+
+ if(!user){alert("أدخل اسم المستخدم أولاً");return;}
+
+ const list=getRequests();
+
+ list.unshift({
+
+ user,
+
+ email:$("email").value.trim(),
+
+ problem:$("problem").value,
+
+ status:"قيد المتابعة",
+
+ date:new Date().toLocaleDateString("ar")
+
+ });
+
+ localStorage.setItem("jughayfi_requests",JSON.stringify(list));
+
+ render();
+
+ alert("تم حفظ الطلب");
+
+}
+
+function render(){
+
+ const list=getRequests();
+
+ $("requests").innerHTML="";
+
+ if(!list.length){
+
+ $("requests").textContent="لا توجد طلبات محفوظة.";
+
+ return;
+
+ }
+
+ list.forEach((item,index)=>{
+
+ const div=document.createElement("div");
+
+ div.className="item";
+
+ const title=document.createElement("strong");
+
+ title.textContent=item.user;
+
+ const info=document.createElement("p");
+
+ info.textContent=item.problem+" — "+item.status+" — "+item.date;
+
+ const del=document.createElement("button");
+
+ del.className="secondary";
+
+ del.textContent="حذف";
+
+ del.onclick=()=>{
+
+ const updated=getRequests();
+
+ updated.splice(index,1);
+
+ localStorage.setItem("jughayfi_requests",JSON.stringify(updated));
+
+ render();
+
+ };
+
+ div.append(title,info,del);
+
+ $("requests").appendChild(div);
+
+ });
+
+}
+
+function openHelp(){
+
+ window.open("https://help.instagram.com/","_blank");
+
+}
+
+render();
+
+</script>
+
+</body>
+
+</html>
